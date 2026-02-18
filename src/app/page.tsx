@@ -24,6 +24,7 @@ import * as XLSX from "xlsx";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 
 export default function EquipmentManagerPage() {
   const [entries, setEntries] = useState<EquipmentEntry[]>([]);
@@ -98,7 +99,7 @@ export default function EquipmentManagerPage() {
     }
 
     const dataToExport = entries.map((entry) => ({
-      "Date d'entrée": new Date(entry.date).toLocaleDateString(),
+      "Date d'entrée": format(new Date(entry.date), "dd/MM/yyyy"),
       "Type d'équipement": entry.equipmentType,
       "Numéro de série": entry.serialNumber,
       "Panne observée": entry.observedIssue,
@@ -106,14 +107,14 @@ export default function EquipmentManagerPage() {
       "Diagnostic Technicien": entry.technicianFinding,
       "État initial": entry.status,
       "Problème résolu": entry.resolvedIssue || "Non spécifié",
-      "Date de résolution": entry.resolutionDate ? new Date(entry.resolutionDate).toLocaleDateString() : "-",
+      "Date de résolution": entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yyyy") : "-",
       "État après maintenance": entry.postMaintenanceStatus || "Non spécifié",
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Equipements");
-    XLSX.writeFile(workbook, `Maintenance_Informatique_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(workbook, `Maintenance_Informatique_${format(new Date(), "yyyy-MM-dd")}.xlsx`);
 
     toast({
       title: "Export réussi",
@@ -163,17 +164,18 @@ export default function EquipmentManagerPage() {
       doc.text("Rapport de Maintenance Informatique", 14, 15);
       doc.setFontSize(11);
       doc.setTextColor(100);
-      doc.text(`Généré le : ${format(new Date(), "dd/MM/yyyy HH:mm")}`, 14, 22);
+      doc.text(`Généré le : ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: fr })}`, 14, 22);
 
       autoTable(doc, {
         head: [tableColumn],
         body: tableRows,
         startY: 30,
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: [37, 99, 235] },
+        styles: { fontSize: 9, cellPadding: 3 },
+        headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255], fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [245, 247, 251] },
       });
 
-      doc.save(`Maintenance_Informatique_${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`Maintenance_Informatique_${format(new Date(), "yyyy-MM-dd")}.pdf`);
 
       toast({
         title: "Export réussi",
@@ -190,18 +192,18 @@ export default function EquipmentManagerPage() {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8 space-y-8 text-foreground">
+    <div className="min-h-screen p-4 md:p-8 space-y-8 bg-slate-50 text-foreground">
       <div className="max-w-7xl mx-auto space-y-8">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="bg-primary p-3 rounded-xl shadow-lg shadow-primary/20">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div className="flex items-center gap-5">
+            <div className="bg-primary p-4 rounded-2xl shadow-lg shadow-primary/20 transition-transform hover:scale-105">
               <ClipboardList className="h-8 w-8 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 font-headline">
                 Equipment Manager Pro
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-slate-500 font-medium">
                 Gestion et suivi de la maintenance du parc informatique
               </p>
             </div>
@@ -212,40 +214,49 @@ export default function EquipmentManagerPage() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
+                  className="flex items-center gap-2 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl h-12 px-6 font-semibold"
                 >
                   <Share2 className="h-4 w-4" />
                   Exporter
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={exportToExcel} className="cursor-pointer">
-                  <Download className="mr-2 h-4 w-4" />
-                  <span>Excel (.xlsx)</span>
+              <DropdownMenuContent align="end" className="w-56 rounded-xl p-2 shadow-xl border-slate-100">
+                <DropdownMenuItem onClick={exportToExcel} className="cursor-pointer rounded-lg py-3 focus:bg-primary/5 focus:text-primary">
+                  <Download className="mr-3 h-5 w-5 text-green-600" />
+                  <div className="flex flex-col">
+                    <span className="font-bold">Excel</span>
+                    <span className="text-xs text-slate-500">Format tableur (.xlsx)</span>
+                  </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={exportToPDF} className="cursor-pointer">
-                  <FileDown className="mr-2 h-4 w-4" />
-                  <span>PDF (.pdf)</span>
+                <DropdownMenuItem onClick={exportToPDF} className="cursor-pointer rounded-lg py-3 focus:bg-primary/5 focus:text-primary">
+                  <FileDown className="mr-3 h-5 w-5 text-red-600" />
+                  <div className="flex flex-col">
+                    <span className="font-bold">PDF</span>
+                    <span className="text-xs text-slate-500">Format document (.pdf)</span>
+                  </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
             <Button
               onClick={handleAddClick}
-              className="flex items-center gap-2 bg-primary hover:bg-primary/90 shadow-md shadow-primary/10"
+              className="flex items-center gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-xl h-12 px-6 font-bold transition-all hover:translate-y-[-1px]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-5 w-5" />
               Ajouter un équipement
             </Button>
           </div>
         </header>
 
-        <main className="space-y-4">
+        <main className="space-y-6">
           <div className="flex items-center justify-between px-2">
-            <h2 className="text-xl font-semibold text-foreground">Inventaire des interventions</h2>
-            <span className="text-sm font-medium bg-white px-3 py-1 rounded-full border border-border shadow-sm">
+            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <div className="w-2 h-6 bg-primary rounded-full" />
+              Inventaire des interventions
+            </h2>
+            <div className="text-sm font-bold bg-white text-primary border border-primary/20 px-4 py-2 rounded-xl shadow-sm">
               {entries.length} Enregistrement{entries.length !== 1 ? "s" : ""}
-            </span>
+            </div>
           </div>
 
           <EquipmentList
@@ -257,20 +268,22 @@ export default function EquipmentManagerPage() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-2xl">
-              {editingEntry ? "Modifier l'enregistrement" : "Nouvel enregistrement"}
-            </DialogTitle>
-            <DialogDescription>
-              Remplissez les détails ci-dessous. Les champs de suivi permettent de documenter la résolution de la panne.
-            </DialogDescription>
-          </DialogHeader>
-          <EquipmentForm
-            initialData={editingEntry}
-            onSubmit={handleFormSubmit}
-            onCancel={() => setIsDialogOpen(false)}
-          />
+        <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto rounded-2xl border-none shadow-2xl p-0">
+          <div className="p-6 md:p-8 space-y-6">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black text-slate-900">
+                {editingEntry ? "Modifier l'enregistrement" : "Nouvel enregistrement"}
+              </DialogTitle>
+              <DialogDescription className="text-slate-500 text-base">
+                Remplissez les détails ci-dessous. Les champs de suivi permettent de documenter la résolution de la panne.
+              </DialogDescription>
+            </DialogHeader>
+            <EquipmentForm
+              initialData={editingEntry}
+              onSubmit={handleFormSubmit}
+              onCancel={() => setIsDialogOpen(false)}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 
