@@ -24,7 +24,6 @@ export default function EquipmentManagerPage() {
   const [editingEntry, setEditingEntry] = useState<EquipmentEntry | undefined>(undefined);
   const { toast } = useToast();
 
-  // Load from localStorage on mount
   useEffect(() => {
     const saved = localStorage.getItem("equipment_entries");
     if (saved) {
@@ -36,7 +35,6 @@ export default function EquipmentManagerPage() {
     }
   }, []);
 
-  // Save to localStorage when entries change
   useEffect(() => {
     localStorage.setItem("equipment_entries", JSON.stringify(entries));
   }, [entries]);
@@ -95,19 +93,22 @@ export default function EquipmentManagerPage() {
     }
 
     const dataToExport = entries.map((entry) => ({
-      Date: new Date(entry.date).toLocaleDateString(),
+      "Date d'entrée": new Date(entry.date).toLocaleDateString(),
       "Type d'équipement": entry.equipmentType,
       "Numéro de série": entry.serialNumber,
       "Panne observée": entry.observedIssue,
       "Service / Direction": entry.department,
       "Diagnostic Technicien": entry.technicianFinding,
-      "État": entry.status,
+      "État initial": entry.status,
+      "Problème résolu": entry.resolvedIssue || "Non spécifié",
+      "Date de résolution": entry.resolutionDate ? new Date(entry.resolutionDate).toLocaleDateString() : "-",
+      "État après maintenance": entry.postMaintenanceStatus || "Non spécifié",
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Equipements");
-    XLSX.writeFile(workbook, `Equipements_Maintenance_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(workbook, `Maintenance_Informatique_${new Date().toISOString().split('T')[0]}.xlsx`);
 
     toast({
       title: "Export réussi",
@@ -118,7 +119,6 @@ export default function EquipmentManagerPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 space-y-8">
       <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header Section */}
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="bg-primary p-3 rounded-xl shadow-lg shadow-primary/20">
@@ -153,7 +153,6 @@ export default function EquipmentManagerPage() {
           </div>
         </header>
 
-        {/* List Section */}
         <main className="space-y-4">
           <div className="flex items-center justify-between px-2">
             <h2 className="text-xl font-semibold text-foreground">Inventaire des interventions</h2>
@@ -170,15 +169,14 @@ export default function EquipmentManagerPage() {
         </main>
       </div>
 
-      {/* Form Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl">
-              {editingEntry ? "Modifier l'équipement" : "Nouvel enregistrement"}
+              {editingEntry ? "Modifier l'enregistrement" : "Nouvel enregistrement"}
             </DialogTitle>
             <DialogDescription>
-              Remplissez les détails ci-dessous pour {editingEntry ? "mettre à jour" : "ajouter"} un équipement dans le système.
+              Remplissez les détails ci-dessous. Les champs de suivi permettent de documenter la résolution de la panne.
             </DialogDescription>
           </DialogHeader>
           <EquipmentForm

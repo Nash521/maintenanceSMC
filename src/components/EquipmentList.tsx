@@ -3,7 +3,7 @@
 
 import React from "react";
 import { format } from "date-fns";
-import { Edit2, Trash2, HardDrive, Download } from "lucide-react";
+import { Edit2, Trash2, HardDrive, CheckCircle2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -15,7 +15,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EquipmentEntry, EquipmentStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 interface EquipmentListProps {
   entries: EquipmentEntry[];
@@ -54,12 +53,11 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow>
-            <TableHead>Date</TableHead>
+            <TableHead>Date Entrée</TableHead>
             <TableHead>Équipement</TableHead>
-            <TableHead>N° Série</TableHead>
             <TableHead>Service</TableHead>
-            <TableHead>Panne Observée</TableHead>
-            <TableHead>État</TableHead>
+            <TableHead>État Actuel</TableHead>
+            <TableHead>Résolu</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -69,13 +67,24 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
               <TableCell className="font-medium">
                 {format(new Date(entry.date), "dd/MM/yyyy")}
               </TableCell>
-              <TableCell>{entry.equipmentType}</TableCell>
-              <TableCell className="font-mono text-xs">{entry.serialNumber}</TableCell>
-              <TableCell>{entry.department}</TableCell>
-              <TableCell className="max-w-[200px] truncate" title={entry.observedIssue}>
-                {entry.observedIssue}
+              <TableCell>
+                <div>
+                  <div className="font-medium">{entry.equipmentType}</div>
+                  <div className="text-xs text-muted-foreground font-mono">{entry.serialNumber}</div>
+                </div>
               </TableCell>
-              <TableCell>{getStatusBadge(entry.status)}</TableCell>
+              <TableCell>{entry.department}</TableCell>
+              <TableCell>{getStatusBadge(entry.postMaintenanceStatus || entry.status)}</TableCell>
+              <TableCell>
+                {entry.resolutionDate ? (
+                  <div className="flex items-center gap-1 text-green-600" title={`Résolu le ${format(new Date(entry.resolutionDate), "dd/MM/yyyy")}`}>
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span className="text-xs">{format(new Date(entry.resolutionDate), "dd/MM")}</span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted-foreground">-</span>
+                )}
+              </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
                   <Button

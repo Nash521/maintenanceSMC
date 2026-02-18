@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,7 +33,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { EquipmentEntry, EquipmentStatus } from "@/lib/types";
+import { Separator } from "@/components/ui/separator";
+import { EquipmentEntry } from "@/lib/types";
 
 const formSchema = z.object({
   date: z.date({
@@ -44,6 +46,10 @@ const formSchema = z.object({
   department: z.string().min(1, "Service / Direction requis."),
   technicianFinding: z.string().min(1, "Panne constatée par le maintenancier requise."),
   status: z.enum(['En service', 'En panne', 'En maintenance', 'Réformé']),
+  // Optional follow-up fields
+  resolvedIssue: z.string().optional(),
+  resolutionDate: z.date().optional().nullable(),
+  postMaintenanceStatus: z.enum(['En service', 'En panne', 'En maintenance', 'Réformé']).optional(),
 });
 
 interface EquipmentFormProps {
@@ -63,6 +69,9 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
       department: initialData?.department || "",
       technicianFinding: initialData?.technicianFinding || "",
       status: initialData?.status || "En service",
+      resolvedIssue: initialData?.resolvedIssue || "",
+      resolutionDate: initialData?.resolutionDate ? new Date(initialData.resolutionDate) : null,
+      postMaintenanceStatus: initialData?.postMaintenanceStatus || undefined,
     },
   });
 
@@ -70,19 +79,24 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
     onSubmit({
       ...values,
       date: values.date.toISOString(),
+      resolutionDate: values.resolutionDate ? values.resolutionDate.toISOString() : undefined,
     });
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 py-4">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6 py-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Informations Générales</h3>
+          </div>
+          
           <FormField
             control={form.control}
             name="date"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Date</FormLabel>
+                <FormLabel>Date d'entrée</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -124,7 +138,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="status"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>État du matériel</FormLabel>
+                <FormLabel>État initial</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
@@ -208,14 +222,104 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="technicianFinding"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel>Panne constatée par le maintenancier</FormLabel>
+                <FormLabel>Diagnostic du technicien</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Diagnostic technique du technicien..."
+                    placeholder="Panne constatée par le maintenancier..."
                     className="resize-none"
                     {...field}
                   />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="md:col-span-2 pt-4">
+            <Separator className="mb-4" />
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Suivi et Résolution</h3>
+          </div>
+
+          <FormField
+            control={form.control}
+            name="resolvedIssue"
+            render={({ field }) => (
+              <FormItem className="md:col-span-2">
+                <FormLabel>Problème résolu</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="Détails de la résolution..."
+                    className="resize-none"
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>Expliquez comment le problème a été réglé.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="resolutionDate"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Date de résolution</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full pl-3 text-left font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP")
+                        ) : (
+                          <span>Choisir une date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value || undefined}
+                      onSelect={field.onChange}
+                      disabled={(date) =>
+                        date > new Date() || date < new Date("1900-01-01")
+                      }
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="postMaintenanceStatus"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>État après maintenance</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner l'état final" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="En service">En service</SelectItem>
+                    <SelectItem value="En panne">En panne</SelectItem>
+                    <SelectItem value="En maintenance">En maintenance</SelectItem>
+                    <SelectItem value="Réformé">Réformé</SelectItem>
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}

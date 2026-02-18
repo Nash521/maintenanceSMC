@@ -10,4 +10,8 @@ export interface EquipmentEntry {
   department: string;
   technicianFinding: string;
   status: EquipmentStatus;
+  // New fields for maintenance follow-up
+  resolvedIssue?: string;
+  resolutionDate?: string;
+  postMaintenanceStatus?: EquipmentStatus;
 }
