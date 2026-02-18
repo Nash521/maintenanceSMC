@@ -136,31 +136,35 @@ export default function EquipmentManagerPage() {
       const { default: jsPDF } = await import("jspdf");
       const { default: autoTable } = await import("jspdf-autotable");
 
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
       const tableColumn = [
         "Date",
         "Équipement",
         "Service",
-        "Panne / Diagnostic",
+        "Panne Observée",
+        "Diagnostic",
         "Résolution",
-        "État"
+        "Date Résol.",
+        "État Final"
       ];
 
       const tableRows = entries.map((entry) => [
         format(new Date(entry.date), "dd/MM/yy"),
         `${entry.equipmentType}\nSN: ${entry.serialNumber}`,
         entry.department,
-        `Panne: ${entry.observedIssue}\nDiag: ${entry.technicianFinding}`,
-        entry.resolvedIssue ? `${entry.resolvedIssue}\n(${entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yy") : "-"})` : "En attente",
+        entry.observedIssue,
+        entry.technicianFinding,
+        entry.resolvedIssue || "En attente",
+        entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yy") : "-",
         entry.postMaintenanceStatus || entry.status
       ]);
 
-      doc.setFontSize(18);
-      doc.setTextColor(37, 99, 235);
-      doc.text("Rapport de Maintenance", 14, 15);
+      doc.setFontSize(20);
+      doc.setTextColor(46, 92, 181); // Deep blue primary color
+      doc.text("Rapport de Maintenance Informatique", 14, 15);
       
-      doc.setFontSize(9);
+      doc.setFontSize(10);
       doc.setTextColor(100);
       doc.text(`Généré le : ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: fr })}`, 14, 22);
 
@@ -169,27 +173,29 @@ export default function EquipmentManagerPage() {
         body: tableRows,
         startY: 30,
         styles: { 
-          fontSize: 8, 
-          cellPadding: 3,
+          fontSize: 9, 
+          cellPadding: 4,
           overflow: 'linebreak',
           valign: 'middle'
         },
         columnStyles: {
-          0: { cellWidth: 15 }, // Date
-          1: { cellWidth: 35 }, // Equipement + SN
-          2: { cellWidth: 25 }, // Service
-          3: { cellWidth: 50 }, // Panne + Diag
-          4: { cellWidth: 40 }, // Resolution
-          5: { cellWidth: 25 }, // Etat
+          0: { cellWidth: 20 }, // Date
+          1: { cellWidth: 40 }, // Equipement + SN
+          2: { cellWidth: 30 }, // Service
+          3: { cellWidth: 45 }, // Panne
+          4: { cellWidth: 45 }, // Diag
+          5: { cellWidth: 45 }, // Resolution
+          6: { cellWidth: 20 }, // Date Resol
+          7: { cellWidth: 25 }, // Etat
         },
         headStyles: { 
-          fillColor: [37, 99, 235], 
+          fillColor: [46, 92, 181], 
           textColor: [255, 255, 255], 
           fontStyle: 'bold',
           halign: 'center'
         },
         alternateRowStyles: { 
-          fillColor: [248, 250, 252] 
+          fillColor: [240, 244, 248] 
         },
         margin: { top: 30, left: 10, right: 10 },
         didDrawPage: (data) => {
@@ -204,7 +210,7 @@ export default function EquipmentManagerPage() {
 
       toast({
         title: "Export réussi",
-        description: "Le PDF a été généré en mode portrait avec une mise en page optimisée.",
+        description: "Le PDF a été généré en mode paysage.",
       });
     } catch (error) {
       console.error("Erreur PDF:", error);
@@ -242,7 +248,7 @@ export default function EquipmentManagerPage() {
                   className="flex items-center gap-2 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl h-12 px-6 font-semibold"
                 >
                   <Share2 className="h-4 w-4" />
-                  Exporter
+                  Partager
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-xl p-2 shadow-xl border-slate-100">
@@ -257,7 +263,7 @@ export default function EquipmentManagerPage() {
                   <FileDown className="mr-3 h-5 w-5 text-red-600" />
                   <div className="flex flex-col">
                     <span className="font-bold">PDF</span>
-                    <span className="text-xs text-slate-500">Mode portrait optimisé</span>
+                    <span className="text-xs text-slate-500">Mode paysage optimisé</span>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
