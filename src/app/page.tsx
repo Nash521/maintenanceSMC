@@ -139,25 +139,27 @@ export default function EquipmentManagerPage() {
       const doc = new jsPDF({ orientation: "landscape" });
 
       const tableColumn = [
-        "Date Entrée",
+        "Date",
         "Équipement",
         "N° Série",
         "Service",
-        "État Initial",
+        "Panne Observée",
+        "Diagnostic",
         "Problème Résolu",
-        "Date Résol.",
-        "État Final"
+        "Date Rés.",
+        "État"
       ];
 
       const tableRows = entries.map((entry) => [
-        format(new Date(entry.date), "dd/MM/yyyy"),
+        format(new Date(entry.date), "dd/MM/yy"),
         entry.equipmentType,
         entry.serialNumber,
         entry.department,
-        entry.status,
+        entry.observedIssue,
+        entry.technicianFinding,
         entry.resolvedIssue || "-",
-        entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yyyy") : "-",
-        entry.postMaintenanceStatus || "-"
+        entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yy") : "-",
+        entry.postMaintenanceStatus || entry.status
       ]);
 
       doc.setFontSize(18);
@@ -170,9 +172,32 @@ export default function EquipmentManagerPage() {
         head: [tableColumn],
         body: tableRows,
         startY: 30,
-        styles: { fontSize: 9, cellPadding: 3 },
-        headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255], fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [245, 247, 251] },
+        styles: { 
+          fontSize: 7, 
+          cellPadding: 2,
+          overflow: 'linebreak',
+          cellWidth: 'auto'
+        },
+        columnStyles: {
+          0: { cellWidth: 15 }, // Date
+          1: { cellWidth: 25 }, // Equipement
+          2: { cellWidth: 20 }, // SN
+          3: { cellWidth: 20 }, // Service
+          4: { cellWidth: 45 }, // Panne
+          5: { cellWidth: 45 }, // Diagnostic
+          6: { cellWidth: 45 }, // Resolution
+          7: { cellWidth: 15 }, // Date Res
+          8: { cellWidth: 20 }, // Etat
+        },
+        headStyles: { 
+          fillColor: [37, 99, 235], 
+          textColor: [255, 255, 255], 
+          fontStyle: 'bold' 
+        },
+        alternateRowStyles: { 
+          fillColor: [245, 247, 251] 
+        },
+        margin: { top: 30, left: 10, right: 10 },
       });
 
       doc.save(`Maintenance_Informatique_${format(new Date(), "yyyy-MM-dd")}.pdf`);
