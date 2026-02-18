@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -34,7 +33,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { EquipmentEntry } from "@/lib/types";
 
 const formSchema = z.object({
@@ -85,7 +83,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8 py-4 px-1">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8 py-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-2 flex items-center gap-2">
             <div className="h-8 w-1 bg-primary rounded-full" />
@@ -97,27 +95,29 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="date"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel className="text-foreground/80 font-semibold">Date d'entrée</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Date d'entrée</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full pl-3 text-left font-normal border-input hover:border-primary/50 transition-colors h-11",
+                          "w-full pl-3 text-left font-normal border-input hover:border-primary/50 transition-colors h-11 rounded-xl",
                           !field.value && "text-muted-foreground"
                         )}
                       >
-                        {field.value ? (
-                          format(field.value, "PPP", { locale: fr })
-                        ) : (
-                          <span>Choisir une date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 text-primary" />
+                        <span className="flex-1">
+                          {field.value ? (
+                            format(field.value, "PPP", { locale: fr })
+                          ) : (
+                            <span>Choisir une date</span>
+                          )}
+                        </span>
+                        <CalendarIcon className="ml-2 h-4 w-4 text-primary opacity-70" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 border-none shadow-xl rounded-xl" align="start">
+                  <PopoverContent className="w-auto p-0 border-none shadow-2xl rounded-2xl overflow-hidden" align="start">
                     <Calendar
                       mode="single"
                       selected={field.value}
@@ -127,7 +127,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
                         date > new Date() || date < new Date("1900-01-01")
                       }
                       initialFocus
-                      className="rounded-xl border shadow-sm bg-white"
+                      className="bg-white"
                     />
                   </PopoverContent>
                 </Popover>
@@ -141,10 +141,10 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="status"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-foreground/80 font-semibold">État initial</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">État initial</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger className="h-11 border-input hover:border-primary/50 transition-colors">
+                    <SelectTrigger className="h-11 border-input hover:border-primary/50 transition-colors rounded-xl">
                       <SelectValue placeholder="Sélectionner l'état" />
                     </SelectTrigger>
                   </FormControl>
@@ -165,9 +165,9 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="equipmentType"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-foreground/80 font-semibold">Type d'équipement</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Type d'équipement</FormLabel>
                 <FormControl>
-                  <Input placeholder="ex: PC Portable, Imprimante..." className="h-11 border-input hover:border-primary/50 transition-colors" {...field} />
+                  <Input placeholder="ex: PC Portable, Imprimante..." className="h-11 border-input hover:border-primary/50 transition-colors rounded-xl" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -179,9 +179,9 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="serialNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-foreground/80 font-semibold">Numéro de série</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Numéro de série</FormLabel>
                 <FormControl>
-                  <Input placeholder="SN-XXXXXXX" className="h-11 border-input hover:border-primary/50 transition-colors font-mono" {...field} />
+                  <Input placeholder="SN-XXXXXXX" className="h-11 border-input hover:border-primary/50 transition-colors font-mono rounded-xl" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -193,9 +193,9 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="department"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel className="text-foreground/80 font-semibold">Service / Direction</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Service / Direction</FormLabel>
                 <FormControl>
-                  <Input placeholder="ex: Service Informatique, RH..." className="h-11 border-input hover:border-primary/50 transition-colors" {...field} />
+                  <Input placeholder="ex: Service Informatique, RH..." className="h-11 border-input hover:border-primary/50 transition-colors rounded-xl" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -207,7 +207,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="observedIssue"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel className="text-foreground/80 font-semibold">Panne observée</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Panne observée</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Décrivez la panne signalée par l'utilisateur..."
@@ -225,7 +225,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="technicianFinding"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel className="text-foreground/80 font-semibold">Diagnostic du technicien</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Diagnostic du technicien</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Panne constatée par le maintenancier..."
@@ -248,7 +248,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="resolvedIssue"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel className="text-foreground/80 font-semibold">Problème résolu</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Problème résolu</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Détails de la résolution..."
@@ -269,27 +269,29 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="resolutionDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel className="text-foreground/80 font-semibold">Date de résolution</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">Date de résolution</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full pl-3 text-left font-normal border-input hover:border-accent/50 transition-colors h-11",
+                          "w-full pl-3 text-left font-normal border-input hover:border-accent/50 transition-colors h-11 rounded-xl",
                           !field.value && "text-muted-foreground"
                         )}
                       >
-                        {field.value ? (
-                          format(field.value, "PPP", { locale: fr })
-                        ) : (
-                          <span>Choisir une date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 text-accent" />
+                        <span className="flex-1">
+                          {field.value ? (
+                            format(field.value, "PPP", { locale: fr })
+                          ) : (
+                            <span>Choisir une date</span>
+                          )}
+                        </span>
+                        <CalendarIcon className="ml-2 h-4 w-4 text-accent opacity-70" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 border-none shadow-xl rounded-xl" align="start">
+                  <PopoverContent className="w-auto p-0 border-none shadow-2xl rounded-2xl overflow-hidden" align="start">
                     <Calendar
                       mode="single"
                       selected={field.value || undefined}
@@ -299,7 +301,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
                         date > new Date() || date < new Date("1900-01-01")
                       }
                       initialFocus
-                      className="rounded-xl border shadow-sm bg-white"
+                      className="bg-white"
                     />
                   </PopoverContent>
                 </Popover>
@@ -313,10 +315,10 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
             name="postMaintenanceStatus"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-foreground/80 font-semibold">État après maintenance</FormLabel>
+                <FormLabel className="text-foreground/80 font-semibold mb-1">État après maintenance</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger className="h-11 border-input hover:border-accent/50 transition-colors">
+                    <SelectTrigger className="h-11 border-input hover:border-accent/50 transition-colors rounded-xl">
                       <SelectValue placeholder="Sélectionner l'état final" />
                     </SelectTrigger>
                   </FormControl>
