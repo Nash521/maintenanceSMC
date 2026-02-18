@@ -51,13 +51,11 @@ export default function EquipmentManagerPage() {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cet enregistrement ?")) {
-      setEntries((prev) => prev.filter((e) => e.id !== id));
-      toast({
-        title: "Succès",
-        description: "Enregistrement supprimé avec succès.",
-      });
-    }
+    setEntries((prev) => prev.filter((e) => e.id !== id));
+    toast({
+      title: "Succès",
+      description: "Enregistrement supprimé avec succès.",
+    });
   };
 
   const handleFormSubmit = (data: Omit<EquipmentEntry, "id">) => {
@@ -166,7 +164,7 @@ export default function EquipmentManagerPage() {
         body: tableRows,
         startY: 30,
         styles: { fontSize: 9 },
-        headStyles: { fillColor: [37, 99, 235] }, // Bleu correspondant à la couleur primaire
+        headStyles: { fillColor: [37, 99, 235] },
       });
 
       doc.save(`Maintenance_Informatique_${new Date().toISOString().split('T')[0]}.pdf`);
