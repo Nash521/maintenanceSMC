@@ -1,5 +1,5 @@
 
-export type EquipmentStatus = 'En service' | 'En panne' | 'En maintenance' | 'Réformé';
+export type EquipmentStatus = 'En service' | 'En panne' | 'En maintenance' | 'Hors service';
 export type PostMaintenanceStatus = 'Réutilisable' | 'Hors service' | 'En attente de matériels';
 
 export interface EquipmentEntry {

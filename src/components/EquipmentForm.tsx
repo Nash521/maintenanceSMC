@@ -45,7 +45,7 @@ const formSchema = z.object({
   observedIssue: z.string().min(1, "Panne observée requise."),
   department: z.string().min(1, "Service / Direction requis."),
   technicianFinding: z.string().min(1, "Panne constatée par le maintenancier requise."),
-  status: z.enum(['En service', 'En panne', 'En maintenance', 'Réformé']),
+  status: z.enum(['En service', 'En panne', 'En maintenance', 'Hors service']),
   resolvedIssue: z.string().optional(),
   resolutionDate: z.date().optional().nullable(),
   postMaintenanceStatus: z.enum(['Réutilisable', 'Hors service', 'En attente de matériels']).optional(),
@@ -160,7 +160,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
                     <SelectItem value="En service" className="py-2.5 rounded-lg focus:bg-green-50 focus:text-green-700">En service</SelectItem>
                     <SelectItem value="En panne" className="py-2.5 rounded-lg focus:bg-red-50 focus:text-red-700">En panne</SelectItem>
                     <SelectItem value="En maintenance" className="py-2.5 rounded-lg focus:bg-blue-50 focus:text-blue-700">En maintenance</SelectItem>
-                    <SelectItem value="Réformé" className="py-2.5 rounded-lg focus:bg-slate-100 focus:text-slate-700">Réformé</SelectItem>
+                    <SelectItem value="Hors service" className="py-2.5 rounded-lg focus:bg-slate-100 focus:text-slate-700">Hors service</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />

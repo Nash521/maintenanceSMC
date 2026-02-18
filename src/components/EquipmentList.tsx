@@ -47,8 +47,6 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
         return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none">En maintenance</Badge>;
       case "En attente de matériels":
         return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-none">En attente</Badge>;
-      case "Réformé":
-        return <Badge variant="secondary">Réformé</Badge>;
       default:
         return <Badge>{status}</Badge>;
     }
