@@ -136,7 +136,7 @@ export default function EquipmentManagerPage() {
       const { default: jsPDF } = await import("jspdf");
       const { default: autoTable } = await import("jspdf-autotable");
 
-      const doc = new jsPDF({ orientation: "landscape" });
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
       const tableColumn = [
         "Date",
@@ -162,49 +162,58 @@ export default function EquipmentManagerPage() {
         entry.postMaintenanceStatus || entry.status
       ]);
 
-      doc.setFontSize(18);
+      doc.setFontSize(20);
+      doc.setTextColor(37, 99, 235);
       doc.text("Rapport de Maintenance Informatique", 14, 15);
-      doc.setFontSize(11);
+      
+      doc.setFontSize(10);
       doc.setTextColor(100);
-      doc.text(`Généré le : ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: fr })}`, 14, 22);
+      doc.text(`Document généré le : ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: fr })}`, 14, 22);
 
       autoTable(doc, {
         head: [tableColumn],
         body: tableRows,
         startY: 30,
         styles: { 
-          fontSize: 7, 
-          cellPadding: 2,
+          fontSize: 8.5, 
+          cellPadding: 3,
           overflow: 'linebreak',
-          cellWidth: 'auto'
+          valign: 'middle'
         },
         columnStyles: {
-          0: { cellWidth: 15 }, // Date
+          0: { cellWidth: 18 }, // Date
           1: { cellWidth: 25 }, // Equipement
-          2: { cellWidth: 20 }, // SN
-          3: { cellWidth: 20 }, // Service
-          4: { cellWidth: 45 }, // Panne
-          5: { cellWidth: 45 }, // Diagnostic
-          6: { cellWidth: 45 }, // Resolution
-          7: { cellWidth: 15 }, // Date Res
-          8: { cellWidth: 20 }, // Etat
+          2: { cellWidth: 22 }, // SN
+          3: { cellWidth: 22 }, // Service
+          4: { cellWidth: 42 }, // Panne
+          5: { cellWidth: 42 }, // Diagnostic
+          6: { cellWidth: 42 }, // Resolution
+          7: { cellWidth: 18 }, // Date Res
+          8: { cellWidth: 25 }, // Etat
         },
         headStyles: { 
           fillColor: [37, 99, 235], 
           textColor: [255, 255, 255], 
-          fontStyle: 'bold' 
+          fontStyle: 'bold',
+          halign: 'center'
         },
         alternateRowStyles: { 
-          fillColor: [245, 247, 251] 
+          fillColor: [248, 250, 252] 
         },
         margin: { top: 30, left: 10, right: 10 },
+        didDrawPage: (data) => {
+          doc.setFontSize(8);
+          doc.setTextColor(150);
+          const pageCount = doc.getNumberOfPages();
+          doc.text(`Page ${pageCount}`, data.settings.margin.left, doc.internal.pageSize.height - 10);
+        }
       });
 
-      doc.save(`Maintenance_Informatique_${format(new Date(), "yyyy-MM-dd")}.pdf`);
+      doc.save(`Rapport_Maintenance_${format(new Date(), "yyyy-MM-dd")}.pdf`);
 
       toast({
         title: "Export réussi",
-        description: "Le fichier PDF a été téléchargé.",
+        description: "Le fichier PDF a été généré avec une mise en page optimisée.",
       });
     } catch (error) {
       console.error("Erreur PDF:", error);
