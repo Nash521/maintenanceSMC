@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from "react";
@@ -47,7 +48,7 @@ const formSchema = z.object({
   status: z.enum(['En service', 'En panne', 'En maintenance', 'Réformé']),
   resolvedIssue: z.string().optional(),
   resolutionDate: z.date().optional().nullable(),
-  postMaintenanceStatus: z.enum(['En service', 'En panne', 'En maintenance', 'Réformé']).optional(),
+  postMaintenanceStatus: z.enum(['Réutilisable', 'Hors service', 'En attente de matériels']).optional(),
 });
 
 interface EquipmentFormProps {
@@ -72,7 +73,7 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
       status: initialData?.status || "En service",
       resolvedIssue: initialData?.resolvedIssue || "",
       resolutionDate: initialData?.resolutionDate ? new Date(initialData.resolutionDate) : null,
-      postMaintenanceStatus: initialData?.postMaintenanceStatus || undefined,
+      postMaintenanceStatus: (initialData?.postMaintenanceStatus as any) || undefined,
     },
   });
 
@@ -346,10 +347,9 @@ export function EquipmentForm({ initialData, onSubmit, onCancel }: EquipmentForm
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="rounded-xl border-slate-100 shadow-xl">
-                    <SelectItem value="En service" className="py-2.5 rounded-lg focus:bg-green-50 focus:text-green-700">En service</SelectItem>
-                    <SelectItem value="En panne" className="py-2.5 rounded-lg focus:bg-red-50 focus:text-red-700">En panne</SelectItem>
-                    <SelectItem value="En maintenance" className="py-2.5 rounded-lg focus:bg-blue-50 focus:text-blue-700">En maintenance</SelectItem>
-                    <SelectItem value="Réformé" className="py-2.5 rounded-lg focus:bg-slate-100 focus:text-slate-700">Réformé</SelectItem>
+                    <SelectItem value="Réutilisable" className="py-2.5 rounded-lg focus:bg-green-50 focus:text-green-700">Réutilisable</SelectItem>
+                    <SelectItem value="Hors service" className="py-2.5 rounded-lg focus:bg-red-50 focus:text-red-700">Hors service</SelectItem>
+                    <SelectItem value="En attente de matériels" className="py-2.5 rounded-lg focus:bg-amber-50 focus:text-amber-700">En attente de matériels</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />

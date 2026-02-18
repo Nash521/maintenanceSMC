@@ -1,5 +1,6 @@
 
 export type EquipmentStatus = 'En service' | 'En panne' | 'En maintenance' | 'Réformé';
+export type PostMaintenanceStatus = 'Réutilisable' | 'Hors service' | 'En attente de matériels';
 
 export interface EquipmentEntry {
   id: string;
@@ -13,5 +14,5 @@ export interface EquipmentEntry {
   // New fields for maintenance follow-up
   resolvedIssue?: string;
   resolutionDate?: string;
-  postMaintenanceStatus?: EquipmentStatus;
+  postMaintenanceStatus?: PostMaintenanceStatus;
 }

@@ -3,6 +3,7 @@
 
 import React from "react";
 import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 import { Edit2, Trash2, HardDrive, CheckCircle2 } from "lucide-react";
 import {
   Table,
@@ -25,7 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { EquipmentEntry, EquipmentStatus } from "@/lib/types";
+import { EquipmentEntry, EquipmentStatus, PostMaintenanceStatus } from "@/lib/types";
 
 interface EquipmentListProps {
   entries: EquipmentEntry[];
@@ -34,14 +35,18 @@ interface EquipmentListProps {
 }
 
 export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps) {
-  const getStatusBadge = (status: EquipmentStatus) => {
+  const getStatusBadge = (status: EquipmentStatus | PostMaintenanceStatus) => {
     switch (status) {
       case "En service":
-        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-none">En service</Badge>;
+      case "Réutilisable":
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-none">{status}</Badge>;
       case "En panne":
-        return <Badge variant="destructive">En panne</Badge>;
+      case "Hors service":
+        return <Badge variant="destructive">{status}</Badge>;
       case "En maintenance":
         return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none">En maintenance</Badge>;
+      case "En attente de matériels":
+        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-none">En attente</Badge>;
       case "Réformé":
         return <Badge variant="secondary">Réformé</Badge>;
       default:
@@ -88,7 +93,7 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
               <TableCell>{getStatusBadge(entry.postMaintenanceStatus || entry.status)}</TableCell>
               <TableCell>
                 {entry.resolutionDate ? (
-                  <div className="flex items-center gap-1 text-green-600" title={`Résolu le ${format(new Date(entry.resolutionDate), "dd/MM/yyyy")}`}>
+                  <div className="flex items-center gap-1 text-green-600" title={`Résolu le ${format(new Date(entry.resolutionDate), "dd/MM/yyyy", { locale: fr })}`}>
                     <CheckCircle2 className="h-4 w-4" />
                     <span className="text-xs">{format(new Date(entry.resolutionDate), "dd/MM")}</span>
                   </div>
@@ -117,7 +122,7 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent>
+                    <AlertDialogContent className="rounded-2xl">
                       <AlertDialogHeader>
                         <AlertDialogTitle>Supprimer l'enregistrement ?</AlertDialogTitle>
                         <AlertDialogDescription>
@@ -125,10 +130,10 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogCancel className="rounded-xl">Annuler</AlertDialogCancel>
                         <AlertDialogAction 
                           onClick={() => onDelete(entry.id)}
-                          className="bg-destructive text-white hover:bg-destructive/90"
+                          className="bg-destructive text-white hover:bg-destructive/90 rounded-xl"
                         >
                           Supprimer
                         </AlertDialogAction>
