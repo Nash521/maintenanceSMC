@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Download, ClipboardList, FileDown } from "lucide-react";
+import { Plus, Download, ClipboardList, FileDown, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +11,12 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { EquipmentForm } from "@/components/EquipmentForm";
 import { EquipmentList } from "@/components/EquipmentList";
 import { EquipmentEntry } from "@/lib/types";
@@ -202,22 +208,28 @@ export default function EquipmentManagerPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={exportToExcel}
-              variant="outline"
-              className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
-            >
-              <Download className="h-4 w-4" />
-              Excel
-            </Button>
-            <Button
-              onClick={exportToPDF}
-              variant="outline"
-              className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
-            >
-              <FileDown className="h-4 w-4" />
-              PDF
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Exporter
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={exportToExcel} className="cursor-pointer">
+                  <Download className="mr-2 h-4 w-4" />
+                  <span>Excel (.xlsx)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={exportToPDF} className="cursor-pointer">
+                  <FileDown className="mr-2 h-4 w-4" />
+                  <span>PDF (.pdf)</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               onClick={handleAddClick}
               className="flex items-center gap-2 bg-primary hover:bg-primary/90 shadow-md shadow-primary/10"
