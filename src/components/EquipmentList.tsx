@@ -1,0 +1,105 @@
+
+"use client";
+
+import React from "react";
+import { format } from "date-fns";
+import { Edit2, Trash2, HardDrive, Download } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { EquipmentEntry, EquipmentStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+interface EquipmentListProps {
+  entries: EquipmentEntry[];
+  onEdit: (entry: EquipmentEntry) => void;
+  onDelete: (id: string) => void;
+}
+
+export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps) {
+  const getStatusBadge = (status: EquipmentStatus) => {
+    switch (status) {
+      case "En service":
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-none">En service</Badge>;
+      case "En panne":
+        return <Badge variant="destructive">En panne</Badge>;
+      case "En maintenance":
+        return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none">En maintenance</Badge>;
+      case "Réformé":
+        return <Badge variant="secondary">Réformé</Badge>;
+      default:
+        return <Badge>{status}</Badge>;
+    }
+  };
+
+  if (entries.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-muted-foreground bg-white rounded-xl border border-dashed border-border">
+        <HardDrive className="h-12 w-12 mb-4 opacity-20" />
+        <p className="text-lg font-medium">Aucun équipement enregistré</p>
+        <p className="text-sm">Cliquez sur le bouton "Ajouter" pour commencer.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
+      <Table>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead>Date</TableHead>
+            <TableHead>Équipement</TableHead>
+            <TableHead>N° Série</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Panne Observée</TableHead>
+            <TableHead>État</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {entries.map((entry) => (
+            <TableRow key={entry.id} className="hover:bg-muted/30 transition-colors">
+              <TableCell className="font-medium">
+                {format(new Date(entry.date), "dd/MM/yyyy")}
+              </TableCell>
+              <TableCell>{entry.equipmentType}</TableCell>
+              <TableCell className="font-mono text-xs">{entry.serialNumber}</TableCell>
+              <TableCell>{entry.department}</TableCell>
+              <TableCell className="max-w-[200px] truncate" title={entry.observedIssue}>
+                {entry.observedIssue}
+              </TableCell>
+              <TableCell>{getStatusBadge(entry.status)}</TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(entry)}
+                    className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onDelete(entry.id)}
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
