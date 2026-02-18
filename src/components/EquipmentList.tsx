@@ -4,7 +4,19 @@
 import React, { useState } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Edit2, Trash2, HardDrive, CheckCircle2, ChevronDown, ChevronUp, AlertCircle, Wrench, CheckCircle } from "lucide-react";
+import { 
+  Edit2, 
+  Trash2, 
+  HardDrive, 
+  CheckCircle2, 
+  ChevronDown, 
+  ChevronUp, 
+  AlertCircle, 
+  Wrench, 
+  CheckCircle,
+  Eye,
+  LayoutList
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -26,8 +38,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { EquipmentEntry, EquipmentStatus, PostMaintenanceStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Separator } from "@/components/ui/separator";
 
 interface EquipmentListProps {
   entries: EquipmentEntry[];
@@ -126,8 +147,22 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
                     <Button
                       variant="ghost"
                       size="icon"
+                      onClick={() => toggleExpand(entry.id)}
+                      className={cn(
+                        "h-9 w-9 rounded-xl transition-all",
+                        expandedId === entry.id ? "bg-primary text-white hover:bg-primary/90" : "text-slate-400 hover:text-primary hover:bg-primary/10"
+                      )}
+                      title="Voir les détails"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onEdit(entry)}
                       className="h-9 w-9 text-primary hover:text-primary hover:bg-primary/10 rounded-xl"
+                      title="Modifier"
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -138,6 +173,7 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
                           variant="ghost"
                           size="icon"
                           className="h-9 w-9 text-destructive hover:bg-destructive/10 rounded-xl"
+                          title="Supprimer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -166,52 +202,99 @@ export function EquipmentList({ entries, onEdit, onDelete }: EquipmentListProps)
               
               {/* Détails extensibles */}
               {expandedId === entry.id && (
-                <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
+                <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-none">
                   <TableCell colSpan={7} className="p-0">
-                    <div className="px-14 py-6 grid grid-cols-1 md:grid-cols-3 gap-8 animate-in slide-in-from-top-2 duration-200">
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-primary">
-                          <AlertCircle className="h-4 w-4" />
-                          <h4 className="text-xs font-black uppercase tracking-widest">Panne Signalée</h4>
+                    <div className="px-14 py-8 space-y-8 animate-in slide-in-from-top-4 duration-300">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 bg-primary/10 rounded-2xl">
+                            <LayoutList className="h-6 w-6 text-primary" />
+                          </div>
+                          <div>
+                            <h4 className="text-lg font-black text-slate-900">Détails de l'intervention</h4>
+                            <p className="text-xs text-slate-500 font-medium">Toutes les informations enregistrées pour cet équipement</p>
+                          </div>
                         </div>
-                        <p className="text-sm text-slate-700 leading-relaxed font-medium bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                          {entry.observedIssue}
-                        </p>
+                        <div className="flex gap-4">
+                          <div className="text-right">
+                            <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider">État Initial</p>
+                            <p className="text-sm font-bold text-slate-700">{entry.status}</p>
+                          </div>
+                          <Separator orientation="vertical" className="h-8" />
+                          <div className="text-right">
+                            <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider">Technicien</p>
+                            <p className="text-sm font-bold text-slate-700">Maintenance S.I.</p>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-blue-600">
-                          <Wrench className="h-4 w-4" />
-                          <h4 className="text-xs font-black uppercase tracking-widest">Diagnostic Technicien</h4>
-                        </div>
-                        <p className="text-sm text-slate-700 leading-relaxed font-medium bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                          {entry.technicianFinding}
-                        </p>
-                      </div>
-
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-accent">
-                          <CheckCircle className="h-4 w-4" />
-                          <h4 className="text-xs font-black uppercase tracking-widest">Suivi & Résolution</h4>
-                        </div>
-                        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 min-h-[80px]">
-                          {entry.resolvedIssue ? (
-                            <div className="space-y-2">
-                              <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                                {entry.resolvedIssue}
-                              </p>
-                              {entry.postMaintenanceStatus && (
-                                <div className="pt-2 flex items-center gap-2 border-t border-slate-50 mt-2">
-                                  <span className="text-[10px] font-black uppercase text-slate-400">État Final :</span>
-                                  <span className="text-xs font-bold text-slate-700">{entry.postMaintenanceStatus}</span>
-                                </div>
-                              )}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2 text-primary">
+                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                            <h4 className="text-[11px] font-black uppercase tracking-widest">Panne Signalée par l'Usager</h4>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 min-h-[120px] relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity">
+                              <AlertCircle className="h-12 w-12" />
                             </div>
-                          ) : (
-                            <p className="text-sm text-slate-400 italic font-medium">
-                              Aucune information de résolution saisie pour le moment.
+                            <p className="text-sm text-slate-700 leading-relaxed font-medium relative z-10">
+                              {entry.observedIssue}
                             </p>
-                          )}
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2 text-blue-600">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                            <h4 className="text-[11px] font-black uppercase tracking-widest">Diagnostic & Travaux Faits</h4>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 min-h-[120px] relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity">
+                              <Wrench className="h-12 w-12" />
+                            </div>
+                            <p className="text-sm text-slate-700 leading-relaxed font-medium relative z-10">
+                              {entry.technicianFinding}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2 text-accent">
+                            <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+                            <h4 className="text-[11px] font-black uppercase tracking-widest">Suivi & Résolution Finale</h4>
+                          </div>
+                          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 min-h-[120px] relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity">
+                              <CheckCircle className="h-12 w-12" />
+                            </div>
+                            {entry.resolvedIssue ? (
+                              <div className="space-y-4 relative z-10">
+                                <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                                  {entry.resolvedIssue}
+                                </p>
+                                <div className="pt-3 flex items-center justify-between border-t border-slate-100">
+                                  <div>
+                                    <p className="text-[9px] font-black uppercase text-slate-400">Date Résol.</p>
+                                    <p className="text-xs font-bold text-slate-700">
+                                      {entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd MMMM yyyy", { locale: fr }) : "-"}
+                                    </p>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="text-[9px] font-black uppercase text-slate-400">État Final</p>
+                                    <p className="text-xs font-bold text-slate-700">{entry.postMaintenanceStatus || "N/A"}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col items-center justify-center h-full space-y-2 opacity-40">
+                                <CheckCircle2 className="h-8 w-8 text-slate-300" />
+                                <p className="text-xs text-slate-400 italic font-bold">
+                                  En attente de résolution
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
