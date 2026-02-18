@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Download, ClipboardList } from "lucide-react";
+import { Plus, Download, ClipboardList, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +17,7 @@ import { EquipmentEntry } from "@/lib/types";
 import * as XLSX from "xlsx";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 export default function EquipmentManagerPage() {
   const [entries, setEntries] = useState<EquipmentEntry[]>([]);
@@ -116,8 +117,76 @@ export default function EquipmentManagerPage() {
     });
   };
 
+  const exportToPDF = async () => {
+    if (entries.length === 0) {
+      toast({
+        title: "Erreur",
+        description: "Aucune donnée à exporter.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const { default: jsPDF } = await import("jspdf");
+      const { default: autoTable } = await import("jspdf-autotable");
+
+      const doc = new jsPDF({ orientation: "landscape" });
+
+      const tableColumn = [
+        "Date Entrée",
+        "Équipement",
+        "N° Série",
+        "Service",
+        "État Initial",
+        "Problème Résolu",
+        "Date Résol.",
+        "État Final"
+      ];
+
+      const tableRows = entries.map((entry) => [
+        format(new Date(entry.date), "dd/MM/yyyy"),
+        entry.equipmentType,
+        entry.serialNumber,
+        entry.department,
+        entry.status,
+        entry.resolvedIssue || "-",
+        entry.resolutionDate ? format(new Date(entry.resolutionDate), "dd/MM/yyyy") : "-",
+        entry.postMaintenanceStatus || "-"
+      ]);
+
+      doc.setFontSize(18);
+      doc.text("Rapport de Maintenance Informatique", 14, 15);
+      doc.setFontSize(11);
+      doc.setTextColor(100);
+      doc.text(`Généré le : ${format(new Date(), "dd/MM/yyyy HH:mm")}`, 14, 22);
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 30,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [37, 99, 235] }, // Bleu correspondant à la couleur primaire
+      });
+
+      doc.save(`Maintenance_Informatique_${new Date().toISOString().split('T')[0]}.pdf`);
+
+      toast({
+        title: "Export réussi",
+        description: "Le fichier PDF a été téléchargé.",
+      });
+    } catch (error) {
+      console.error("Erreur PDF:", error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de générer le PDF.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
-    <div className="min-h-screen p-4 md:p-8 space-y-8">
+    <div className="min-h-screen p-4 md:p-8 space-y-8 text-foreground">
       <div className="max-w-7xl mx-auto space-y-8">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -134,14 +203,22 @@ export default function EquipmentManagerPage() {
             </div>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button
               onClick={exportToExcel}
               variant="outline"
               className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
             >
               <Download className="h-4 w-4" />
-              Exporter Excel
+              Excel
+            </Button>
+            <Button
+              onClick={exportToPDF}
+              variant="outline"
+              className="flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/5"
+            >
+              <FileDown className="h-4 w-4" />
+              PDF
             </Button>
             <Button
               onClick={handleAddClick}
